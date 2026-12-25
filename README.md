@@ -45,7 +45,7 @@ There are no ready-made installers, on purpose: each lab builds its own, so its 
 its own console. On the PC that will run the console:
 
 ```powershell
-winget install Microsoft.DotNet.SDK.8
+winget install Microsoft.DotNet.SDK.10
 winget install --id WiXToolset.WiXToolset -e
 ```
 
@@ -98,7 +98,7 @@ all edits in order (operational transformation), so everyone ends up with the sa
 - Whoever controls the console user's Windows account can install software on every lab PC. Lock that PC.
 - Chat is encrypted on the network but not end-to-end: it passes through the console.
 - The installers are not code-signed, and nobody independent has audited Setu.
-- It is built on .NET 8, which Microsoft stopped supporting in November 2026. Moving to .NET 10 is the next step.
+- Setu carries .NET 10 inside its installers, so security fixes for .NET reach your PCs only when you build and send an update.
 
 ## For developers
 

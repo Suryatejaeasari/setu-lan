@@ -1,9 +1,9 @@
-SETU INSTALLERS (WiX v3, wrapping the .NET 8 self-contained publish)
+SETU INSTALLERS (WiX v3, wrapping the .NET 10 self-contained publish)
 ====================================================================
 
 PREREQUISITES (build PC only)
-  - .NET 8 SDK       (dotnet on PATH)
-  - WiX Toolset v3   (candle.exe, light.exe on PATH)
+  - .NET 10 SDK or newer
+  - WiX Toolset v3   (build.bat finds it by itself)
 
 BUILD
   > cd installer
@@ -30,7 +30,7 @@ NOTES
     runtime installed.
   - setu.json is refreshed on upgrade. It contains no secret.
   - The agent MSI closes a running agent and starts the new one.
-  - To ship an update: build.bat 1.7.2 (any higher number), install the
+  - To ship an update: build.bat 1.7.4 (any higher number), install the
     new Setu-Console.msi, then use Updates in the console. The version is
     set only in build.bat.
   - Setu-Console.msi contains Setu-Agent.msi, so it is large.

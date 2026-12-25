@@ -21,7 +21,10 @@ public static class Identity
             Write(path, protect(c.Export(X509ContentType.Pfx, "")));
         }
         // loading from PFX (not using the fresh object) is what Windows TLS needs
+        // The newer X509CertificateLoader may store the key differently in Windows, so keep the call that works.
+#pragma warning disable SYSLIB0057
         return new X509Certificate2(unprotect(File.ReadAllBytes(path)), "", X509KeyStorageFlags.UserKeySet);
+#pragma warning restore SYSLIB0057
     }
 
     // A lab PC's signing key. If it cannot be read, a new one is made and the console asks again.

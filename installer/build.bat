@@ -1,20 +1,22 @@
 @echo off
 REM ============================================================
 REM  Setu build: publishes the .NET apps, then builds both MSIs.
-REM  Needs: .NET 8 SDK or newer, and WiX Toolset v3. See docs\BUILD.md.
+REM  Needs: .NET 10 SDK or newer, and WiX Toolset v3. See docs\BUILD.md.
 REM  Run from this folder:  build.bat           (version below)
-REM                    or:  build.bat 1.7.2     (another version)
+REM                    or:  build.bat 1.7.4     (another version)
 REM  Every update needs a higher version number than the last one.
 REM ============================================================
 setlocal
 cd /d "%~dp0"
-set VER=1.7.1
+set VER=1.7.3
 if not "%~1"=="" set VER=%~1
 
 REM --- are the tools there? The WiX installer sets the variable WIX but not PATH.
 if defined WIX set "PATH=%WIX%bin;%PATH%"
 where dotnet >nul 2>nul
 if errorlevel 1 goto nodotnet
+dotnet --list-sdks | findstr /R /B /C:"[1-9][0-9]\." >nul
+if errorlevel 1 goto olddotnet
 where candle >nul 2>nul
 if errorlevel 1 goto nowix
 echo Console address for the lab PCs:
@@ -79,7 +81,13 @@ echo   Setu-Agent.msi     only for PCs that do not have Setu 1.6 or newer yet.
 goto :eof
 
 :nodotnet
-echo dotnet was not found. Install the .NET 8 SDK or newer, then open a new window. See docs\BUILD.md.
+echo dotnet was not found. Install the .NET 10 SDK or newer, then open a new window. See docs\BUILD.md.
+exit /b 1
+
+:olddotnet
+echo Your .NET SDK is too old. Setu needs version 10 or newer:
+echo   winget install Microsoft.DotNet.SDK.10
+echo Then open a new window. An older SDK can stay installed.
 exit /b 1
 
 :nowix

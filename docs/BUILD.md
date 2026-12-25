@@ -14,13 +14,13 @@ You need these only on the PC that builds. The lab PCs need nothing.
 Open **PowerShell** and run:
 
 ```powershell
-winget install Microsoft.DotNet.SDK.8
+winget install Microsoft.DotNet.SDK.10
 winget install --id WiXToolset.WiXToolset -e
 ```
 
 | Tool | What it does | Without winget |
 |---|---|---|
-| .NET 8 SDK (a newer SDK also works) | builds the apps | [dotnet.microsoft.com](https://dotnet.microsoft.com/download) |
+| .NET 10 SDK (a newer SDK also works) | builds the apps | [dotnet.microsoft.com](https://dotnet.microsoft.com/download) |
 | WiX Toolset **v3.14** (not v4 or later) | makes the `.msi` files | [wixtoolset.org/docs/wix3](https://wixtoolset.org/docs/wix3/) |
 
 If WiX asks for .NET Framework 3.5, turn it on in **Windows Features**. Then close the window
@@ -87,7 +87,7 @@ You get two files in the `installer` folder:
 ## 6. Update later
 
 ```powershell
-.\build.bat 1.7.2
+.\build.bat 1.7.4
 ```
 
 Use a higher number every time. Close the console, install the new `Setu-Console.msi`, then
@@ -98,7 +98,7 @@ click **Updates** in the console. Try one PC before **Update all**.
 | What you see | What to do |
 |---|---|
 | `dotnet was not found` or `WiX v3 was not found` | Install the tool from step 1 and open a new window |
-| `NETSDK1045` | Your .NET SDK is too old. Install version 8 or newer |
+| `Your .NET SDK is too old` or `NETSDK1045` | Install the .NET 10 SDK and open a new window. An older one can stay installed |
 | The build cannot delete or write a file | Close Setu Console and any window showing the `installer` folder, then build again |
 | Setup says a newer version is already installed | Build with a higher number |
 | A lab PC never appears in the console | Check the address in `setu.json`, that both PCs are on the same network, and that no other firewall blocks TCP port 50600 on the console PC |
