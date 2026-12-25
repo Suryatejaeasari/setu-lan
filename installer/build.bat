@@ -62,7 +62,7 @@ if errorlevel 1 goto err
 echo.
 echo === DONE: Setu %VER% ===
 echo   Setu-Console.msi   install it on your PC, or share it. It contains everything.
-echo   To set up lab PCs, click "Set up lab PCs" in the console.
+echo   To set up lab PCs, click "Add PC", then "Set up a new PC" in the console.
 echo   Setu-Agent.msi here is only a part of it and does not install by itself.
 echo.
 certutil -hashfile Setu-Console.msi SHA256

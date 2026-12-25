@@ -52,7 +52,8 @@ Nothing about your PC or your lab goes in, so you can share `Setu-Console.msi`.
 ## 4. Install
 
 1. Install `Setu-Console.msi` on your PC and open **Setu Console**.
-2. Click **Set up lab PCs** and save the installer to a USB stick or a shared folder.
+2. Click **Set up lab PCs** and save the installer to a USB stick or a shared folder. Once the
+   console has PCs, the same window is under **Add PC > Set up a new PC**.
 3. Run it on **one** lab PC first. Windows may warn about an unknown publisher, because the
    installers are not code-signed.
 4. In the console, click **New PCs waiting**. Compare the ID with the one at the bottom of the
@@ -85,9 +86,9 @@ the same kind of copy.
 | `dotnet was not found` or `WiX v3 was not found` | Install the tool from step 1 and open a new window |
 | `Your .NET SDK is too old` or `NETSDK1045` | Install the .NET 10 SDK and open a new window. An older one can stay installed |
 | The build cannot delete or write a file | Close Setu Console and any window showing the `installer` folder, then build again |
-| `This installer does not know your console` | You ran the `Setu-Agent.msi` from the build. Use the one that **Set up lab PCs** saves |
+| `This installer does not know your console` | You ran the `Setu-Agent.msi` from the build. Use the one that the console saves, see step 4 |
 | Setup says a newer version is already installed | Build with a higher number |
-| A lab PC never appears in the console | Check the address in **Set up lab PCs**, that both PCs are on the same network, and that no other firewall blocks TCP port 50600 on the console PC |
+| A lab PC never appears in the console | Check the address in **Add PC > Set up a new PC**, that both PCs are on the same network, and that no other firewall blocks TCP port 50600 on the console PC |
 
 Logs are in `%LOCALAPPDATA%\Setu`. Update logs on a lab PC are in `C:\Program Files\Setu\Update`.
 

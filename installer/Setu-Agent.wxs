@@ -24,7 +24,7 @@
     </Property>
     <SetProperty Id="SETUPIN" Value="[OLDPIN]" After="AppSearch" Sequence="both">OLDPIN AND NOT SETUPIN</SetProperty>
     <SetProperty Id="SETUADDRESS" Value="[OLDADDRESS]" After="SetSETUPIN" Sequence="both">OLDADDRESS AND NOT SETUADDRESS AND SETUPIN = OLDPIN</SetProperty>
-    <Condition Message="This installer does not know your console. On the PC with Setu Console, click &quot;Set up lab PCs&quot; and use the installer that it saves.">Installed OR SETUPIN</Condition>
+    <Condition Message="This installer does not know your console. On the PC with Setu Console, click &quot;Add PC&quot;, then &quot;Set up a new PC&quot;, and use the installer that it saves.">Installed OR SETUPIN</Condition>
 
     <!-- Close the running agent first (its exe is in use), start the new one at the end.
          Both run as the user who double-clicked the MSI. -->

@@ -27,6 +27,7 @@ it once on the console.
   1. In the console, click "Set up lab PCs" and save the installer to a USB
      stick or a shared folder. It is made for your console: the PCs you
      install it on trust only that one.
+     (For another PC later: "Add PC", then "Set up a new PC".)
   2. Run it on the lab PC. Setu starts by itself, now and at every logon.
      (If it does not, open "Setu" from the Start menu.)
   3. On the console click "New PCs waiting", compare the ID with the one
@@ -40,8 +41,10 @@ Each Windows user on a PC has a separate ID and is approved separately.
   Tiles          : one per PC. Dot = Online / High CPU / Stale / Offline.
                    Click a tile to inspect IP / MAC / OS / uptime / CPU / RAM.
   Edit layout    : toggle ON, then drag tiles to match the room. Saved.
-  Set up lab PCs : save the installer that makes a lab PC trust this console.
-  Add PC         : make a tile ahead of time (matches by computer name).
+  Set up lab PCs : save the installer that connects lab PCs to this console.
+                   Shown until you have the first PC, later under Add PC.
+  Add PC         : set up a new PC, or make only a tile ahead of time
+                   (matches by computer name).
   Message        : send a blue pop-up notification to one PC.
   Notify all     : pop-up to every PC.
   Chats          : one window with the class chat and every PC.
@@ -126,7 +129,8 @@ install software on every lab PC: lock that PC when you leave it.
 Logs on a lab PC: C:\Program Files\Setu\Update\
 
 Keep %LOCALAPPDATA%\Setu\console-identity.bin on the console PC. If it is
-lost (new PC, Windows reinstall), use Set up lab PCs again on every PC.
+lost (new PC, Windows reinstall), use Add PC, then Set up a new PC,
+and install that file on every PC.
 
 Logs (per machine):  %LOCALAPPDATA%\Setu\
   console-log.txt / agent-log.txt, layout.json, approved-pcs.json

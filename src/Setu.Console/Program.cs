@@ -50,7 +50,7 @@ sealed partial class ConsoleWindow : Window
     string? _selected;
 
     // toolbar toggles
-    Button _btnEdit = null!, _btnChat = null!, _btnReplies = null!, _btnNaming = null!, _btnPeers = null!, _btnReports = null!, _btnBusy = null!;
+    Button _btnSetup = null!, _btnEdit = null!, _btnChat = null!, _btnReplies = null!, _btnNaming = null!, _btnPeers = null!, _btnReports = null!, _btnBusy = null!;
     ReportsWindow? _reports;
     SetupWindow? _setup;
     int _reportsSeen;
@@ -136,8 +136,9 @@ sealed partial class ConsoleWindow : Window
             b.Click += h;
             return b;
         }
-        bar.Children.Add(Mk("Set up lab PCs", (_, __) => OpenSetup(), Theme.Blue));
-        bar.Children.Add(Mk("Add PC", (_, __) => AddPc()));
+        _btnSetup = Mk("Set up lab PCs", (_, __) => OpenSetup(), Theme.Blue);
+        bar.Children.Add(_btnSetup);
+        bar.Children.Add(Mk("Add PC", (_, __) => new AddPcWindow(this, OpenSetup, AddPc).ShowDialog()));
         _btnEdit = Mk("Edit layout: OFF", (_, __) => ToggleEdit());
         _btnChat = Mk("Class chat: OFF", (_, __) => ToggleChat());
         _btnReplies = Mk("Allow replies: OFF", (_, __) => ToggleReplies());
@@ -214,7 +215,7 @@ sealed partial class ConsoleWindow : Window
 
     // ---------------- updates ----------------
     // The installer for the lab PCs comes with the console, the same for everybody. This makes
-    // the copy that trusts this console: for the updates and for "Set up lab PCs".
+    // the copy that trusts this console: for the updates and for new PCs.
     // It takes a moment, so not on this thread.
     public string LabMsi = "";
     public string LabAddress => _labAddress;
@@ -327,6 +328,8 @@ sealed partial class ConsoleWindow : Window
     // ---------------- tiles ----------------
     void RefreshTiles()
     {
+        // the first step for a new console; later it is under Add PC
+        _btnSetup.Visibility = _srv.Pcs.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         // remove tiles for gone PCs
         foreach (var name in _tiles.Keys.Where(k => Find(k) == null).ToList())
         {

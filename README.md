@@ -54,7 +54,7 @@ Windows warns about an unknown publisher. Compare the SHA-256 on the release pag
 
 The download is the same for everybody. Each console creates its own identity, and the installer
 it saves makes the lab PCs trust that console and no other. Newer versions are sent to the lab PCs
-from the console.
+from the console. To set up another PC later, click **Add PC**, then **Set up a new PC**.
 
 Only install Setu on PCs you are allowed to manage, and tell the people who use them.
 
