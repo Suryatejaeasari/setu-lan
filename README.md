@@ -6,7 +6,7 @@
 
 **Messaging, live code sharing and updates for a computer lab, over the local network only.**
 
-[Build your installers](docs/BUILD.md) &nbsp;|&nbsp; [User guide](QUICKSTART.txt) &nbsp;|&nbsp; [Security](SECURITY.md)
+**[Download Setu](https://github.com/Suryatejaeasari/setu-lan/releases/latest)** &nbsp;|&nbsp; [Get started](#get-started) &nbsp;|&nbsp; [User guide](QUICKSTART.txt) &nbsp;|&nbsp; [What's new](CHANGELOG.md) &nbsp;|&nbsp; [Security](SECURITY.md)
 
 </div>
 
@@ -41,7 +41,7 @@ time and sees the others' cursors. This is the same file as above, on the second
 
 ## Get started
 
-1. Download **Setu-Console.msi** from [Releases](https://github.com/Suryatejaeasari/setu-lan/releases)
+1. Download **Setu-Console.msi** from the [latest release](https://github.com/Suryatejaeasari/setu-lan/releases/latest)
    and install it on the PC that will run the console. It is the only file you need.
 2. Open **Setu Console** and click **Set up lab PCs**. It saves `Setu-Agent.msi`, an installer
    made for your console.

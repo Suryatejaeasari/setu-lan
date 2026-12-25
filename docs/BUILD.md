@@ -1,6 +1,6 @@
 # Build Setu yourself
 
-You do not need this to use Setu: the [release](https://github.com/Suryatejaeasari/setu-lan/releases)
+You do not need this to use Setu: the [latest release](https://github.com/Suryatejaeasari/setu-lan/releases/latest)
 has a ready-made installer. Build it when you change the code, or when you prefer not to trust a
 download. It takes a few commands.
 
