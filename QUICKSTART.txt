@@ -14,6 +14,8 @@ it once on the console. setu.json holds no secret.
 -----------------------------------------------------------
  A. BUILD (once, on the PC that will run the console)
 -----------------------------------------------------------
+The step-by-step version, with common errors, is in docs\BUILD.md.
+
 Install on the BUILD PC only:
   1. .NET 8 SDK      -> https://dotnet.microsoft.com/download/dotnet/8.0
   2. WiX Toolset v3  -> https://wixtoolset.org/  (gives candle.exe / light.exe)

@@ -1,94 +1,123 @@
+<div align="center">
+
+<img src="docs/images/logo.png" width="88" alt="">
+
 # Setu
 
-Messaging, live code sharing and updates for a computer lab, over the local network only.
-*Setu* is Sanskrit for "bridge".
+**Messaging, live code sharing and updates for a computer lab, over the local network only.**
 
-![The same file open on two PCs, with live cursors](docs/images/live-sharing.png)
+[Build your installers](docs/BUILD.md) &nbsp;|&nbsp; [User guide](QUICKSTART.txt) &nbsp;|&nbsp; [Security](SECURITY.md)
 
-- **Console**: see every PC on a map of the room, notify everyone or one PC, run a class chat.
-- **Lab PCs**: a small tray app for notifications, class chat and private chat. Students can
-  chat with each other only after both agree.
-- **VS Code**: chat beside the code, and several people editing the same file at once.
-- **Updates**: the console sends new versions to the lab PCs.
+</div>
 
-Windows 10/11 only. This project is not related to any other product or company called Setu.
+![VS Code with the Setu panel: a private chat on the left, and a shared Python file with the cursors of two other people](docs/images/vscode-live-sharing.png)
 
-## How it fits together
+*Setu* is Sanskrit for "bridge". One console connects every PC in the room: see who is online,
+send a notification, chat, and edit the same file together in VS Code. It needs no internet
+connection and no account.
+
+## The console
+
+A live map of the room. Notify everyone or one PC, run a class chat, and send new versions of
+Setu to the lab PCs.
+
+![The Setu console: a grid of lab PCs with their status, and details of the selected PC](docs/images/console.png)
+
+## On every lab PC
+
+A small app that starts with Windows. Two students can chat only after **both agree**, chats are
+**never saved**, and **Busy** silences chat notifications.
+
+![The Setu window on a lab PC, showing the class chat](docs/images/student-window.png)
+
+## In VS Code
+
+Share the file you have open and choose who may edit or only view. Everyone types at the same
+time and sees the others' cursors. This is the same file as above, on the second PC:
+
+![The same Python file on the second PC](docs/images/vscode-second-pc.png)
+
+<sub>The VS Code pictures are screenshots of the extension. The two Setu windows are drawn from the app's design. All names and data are examples.</sub>
+
+## Get started
+
+There are no ready-made installers, on purpose: each lab builds its own, so its PCs trust only
+its own console. On the PC that will run the console:
+
+```powershell
+winget install Microsoft.DotNet.SDK.8
+winget install --id WiXToolset.WiXToolset -e
+```
+
+Open a new window, then:
+
+```powershell
+git clone https://github.com/Suryatejaeasari/setu-lan.git
+cd setu-lan\installer
+.\build.bat
+```
+
+Answer **Y**, and you get `Setu-Console.msi` for your PC and `Setu-Agent.msi` for the lab PCs.
+Set your console's address first: **[the full guide](docs/BUILD.md)** explains every step and
+the common errors.
+
+Only install Setu on PCs you are allowed to manage, and tell the people who use them.
+
+## How it works
 
 ```mermaid
 flowchart LR
+  subgraph P[Each lab PC]
+    Code[VS Code extension]
+    Agent[Setu app]
+    Service[Update service]
+  end
   subgraph C[Console PC]
     Console[Setu Console]
   end
-  subgraph P[Each lab PC]
-    Agent[Setu app]
-    Service[Update service]
-    Code[VS Code extension]
-  end
-  Agent -- TLS, port 50600 --> Console
-  Service -- TLS, port 50600 --> Console
-  Code -- named pipe, same user only --> Agent
+  Code -- named pipe --> Agent
+  Agent -- TLS --> Console
+  Service -- TLS --> Console
 ```
 
-Each lab PC opens one connection out to the console and keeps it open, so nothing has to
-listen on the lab PCs.
+Each lab PC opens the connection to the console and keeps it open, so messages arrive at once
+and nothing listens on the lab PCs. When several people edit a file, the PC that shares it puts
+all edits in order (operational transformation), so everyone ends up with the same text.
 
-## Security design
+## Security
 
 | Risk | What Setu does |
 |---|---|
-| Fake console | Agents accept one console, pinned by its public key, over TLS |
-| A PC pretending to be another | Each Windows user on a PC has a private key, proves it by signing a fresh challenge, and is approved once |
-| Fake or damaged update | Only the pinned console can send one. The service checks version and SHA-256, and refuses older versions |
+| Fake console | Lab PCs accept one console, pinned by its public key, over TLS |
+| A PC pretending to be another | Every user on a PC has a private key, proves it with a signed challenge, and is approved once |
+| Fake or damaged update | Only the pinned console can send one. Version and SHA-256 are checked, and older versions refused |
 | Flooding | Limits on messages, connections and packet size |
-| Chats left behind | Chats stay in memory and are gone after a restart |
 
-Know the limits before you use it:
+**Know the limits:**
 
-- **The console is the key to the lab.** Whoever controls the console user's Windows account
-  can install software on every lab PC. Lock that PC.
-- Chat is encrypted on the network but **not end-to-end**: it passes through the console program.
-- The installers are not code-signed.
-- Nobody independent has audited it.
+- Whoever controls the console user's Windows account can install software on every lab PC. Lock that PC.
+- Chat is encrypted on the network but not end-to-end: it passes through the console.
+- The installers are not code-signed, and nobody independent has audited Setu.
+- It is built on .NET 8, which Microsoft stopped supporting in November 2026. Moving to .NET 10 is the next step.
 
-See [SECURITY.md](SECURITY.md) to report a problem.
+## For developers
 
-## Build and install
-
-You need the .NET 8 SDK and WiX Toolset v3 on the PC that will run the console.
-
-1. Put that PC's address in `src/Setu.Agent/setu.json` and `src/Setu.Console/setu.json`.
-2. Run `installer\build.bat` and answer **Y**.
-3. Install `Setu-Console.msi` there and `Setu-Agent.msi` on a lab PC, and approve it in the console.
-
-The full guide is in [QUICKSTART.txt](QUICKSTART.txt). Only install Setu on PCs you are
-allowed to manage, and tell the people who use them.
-
-## Layout
+| Folder | What is in it |
+|---|---|
+| `src/Setu.Core` | protocol, identities, approval, updates, code relay |
+| `src/Setu.Console`, `src/Setu.Agent`, `src/Setu.Ui` | the Windows apps (WPF) |
+| `src/Setu.Update` | the Windows service that installs updates |
+| `vscode` | the VS Code extension |
+| `installer` | WiX files and `build.bat` |
+| `tests` | a simulated lab with attack tests |
 
 ```
-src/Setu.Core      protocol, identities, approval, updates, code relay
-src/Setu.Ui        shared theme and chat view
-src/Setu.Agent     tray app for lab PCs
-src/Setu.Console   console: lab map, chats, updates
-src/Setu.Update    Windows service that installs updates
-vscode             VS Code extension (setu-vscode.vsix is the built one)
-installer          MSI installers and build script
-tests              a simulated lab, including attack tests
+cd tests/Setu.Tests
+dotnet run -c Release          # fake consoles, copied names, changed updates, floods
+node ../../vscode/test/fuzz.js # random simultaneous edits
 ```
-
-## Tests
-
-```
-cd tests/Setu.Tests && dotnet run -c Release
-node vscode/test/fuzz.js
-```
-
-The first runs a whole simulated lab against a real server, including fake consoles, copied
-names, tampered updates and floods. The second checks that random simultaneous edits always
-end in the same text on every PC.
 
 ## Credits
 
 Made by Surya Teja, [base.easari.com](https://base.easari.com), with Claude as an AI coding
-assistant. MIT licence.
+assistant. [MIT licence](LICENSE). Not related to any other product or company called Setu.

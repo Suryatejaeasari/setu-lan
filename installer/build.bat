@@ -1,7 +1,7 @@
 @echo off
 REM ============================================================
 REM  Setu build: publishes the .NET apps, then builds both MSIs.
-REM  Needs: .NET 8 SDK (dotnet) and WiX v3 (candle/light) on PATH.
+REM  Needs: .NET 8 SDK or newer, and WiX Toolset v3. See docs\BUILD.md.
 REM  Run from this folder:  build.bat           (version below)
 REM                    or:  build.bat 1.7.2     (another version)
 REM  Every update needs a higher version number than the last one.
@@ -10,6 +10,18 @@ setlocal
 cd /d "%~dp0"
 set VER=1.7.1
 if not "%~1"=="" set VER=%~1
+
+REM --- are the tools there? The WiX installer sets the variable WIX but not PATH.
+if defined WIX set "PATH=%WIX%bin;%PATH%"
+where dotnet >nul 2>nul
+if errorlevel 1 goto nodotnet
+where candle >nul 2>nul
+if errorlevel 1 goto nowix
+echo Console address for the lab PCs:
+findstr /C:"console" ..\src\Setu.Agent\setu.json
+echo If that is not the address of this PC, press Ctrl+C and change setu.json (docs\BUILD.md, step 3).
+echo.
+
 set OPT=-c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:Version=%VER%
 echo Building Setu %VER%
 if exist publish rmdir /s /q publish
@@ -65,6 +77,14 @@ echo === DONE: Setu %VER% ===
 echo   Setu-Console.msi   install it on your PC. It sends the update to the lab PCs.
 echo   Setu-Agent.msi     only for PCs that do not have Setu 1.6 or newer yet.
 goto :eof
+
+:nodotnet
+echo dotnet was not found. Install the .NET 8 SDK or newer, then open a new window. See docs\BUILD.md.
+exit /b 1
+
+:nowix
+echo WiX v3 was not found. Install WiX Toolset v3.14, then open a new window. See docs\BUILD.md.
+exit /b 1
 
 :extra
 echo The update service was published with extra files. Please open an issue with this message.
