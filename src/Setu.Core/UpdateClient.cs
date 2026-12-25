@@ -7,7 +7,7 @@ using System.Text.Json;
 namespace Setu.Core;
 
 // Runs inside the update service on each lab PC. It takes installers only from the console
-// whose identity is in setu.json, which students cannot change. Without one it does nothing:
+// whose identity came with the installer, which students cannot change. Without one it does nothing:
 // a program that installs software must never trust the first console it meets.
 public sealed class UpdateClient
 {
@@ -46,7 +46,7 @@ public sealed class UpdateClient
 
     public async Task RunAsync(CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(_cfg.ConsolePin)) { _log("no consolePin in setu.json, updates are off"); return; }
+        if (string.IsNullOrWhiteSpace(_cfg.ConsolePin)) { _log("no console identity on this PC, updates are off"); return; }
         string? good = null;
         int wait = 1000;
         while (!ct.IsCancellationRequested)

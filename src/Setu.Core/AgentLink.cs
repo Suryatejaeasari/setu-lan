@@ -31,7 +31,7 @@ public sealed class AgentLink
     public Action<LinkState, string?>? Status;   // state, console ip
     public string Code { get; }              // the same code the console shows for this PC
 
-    // savedPin: the console this PC trusted earlier. A pin in setu.json always wins.
+    // savedPin: the console this PC trusted earlier. A pin from the installer always wins.
     // With neither, the first console that approves this PC becomes the trusted one.
     public AgentLink(SetuConfig cfg, ECDsa key, string? lastIp, string? savedPin, Action<string> savePin, Func<Msg> hello, Func<Msg> stat, Action<string> log)
     {

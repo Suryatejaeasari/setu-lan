@@ -39,12 +39,9 @@
       <Component Id="cConsoleCfg" Guid="*">
         <File Id="fConsoleCfg" Source="publish\Console\setu.json" KeyPath="yes" />
       </Component>
-      <!-- the installer it sends to the lab PCs, and the settings inside it -->
+      <!-- the installer for the lab PCs. The console makes its own copy of it -->
       <Component Id="cAgentMsi" Guid="*">
         <File Id="fAgentMsi" Source="Setu-Agent.msi" KeyPath="yes" />
-      </Component>
-      <Component Id="cAgentJson" Guid="*">
-        <File Id="fAgentJson" Name="Setu-Agent.json" Source="publish\Agent\setu.json" KeyPath="yes" />
       </Component>
       <Component Id="cConsoleVsix" Guid="*">
         <File Id="fConsoleVsix" Source="..\vscode\setu-vscode.vsix" KeyPath="yes" />

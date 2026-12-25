@@ -129,7 +129,7 @@ public sealed partial class LabServer
     {
         if (Package == null) return "";
         if (IsCurrent(pc)) return "Up to date";
-        if (NeedsVisit(pc)) return "Needs one visit: install Setu-Agent.msi there";
+        if (NeedsVisit(pc)) return "Needs one visit. Use Set up lab PCs";
         var u = _updaters.FirstOrDefault(u => Same(u.Name, pc.Name) && Fits(pc, u));
         if (IsOrdered(pc))
         {

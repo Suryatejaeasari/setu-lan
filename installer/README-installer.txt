@@ -8,10 +8,8 @@ PREREQUISITES (build PC only)
 BUILD
   > cd installer
   > build.bat
-  Produces Setu-Console.msi and Setu-Agent.msi in this folder.
-  build.bat first runs `dotnet publish` for both apps into
-  installer\publish\Console and installer\publish\Agent, then compiles
-  the two MSIs from those folders.
+  Makes Setu-Console.msi (share this one) and Setu-Agent.msi (a part of
+  it, refuses to install by itself). See docs\BUILD.md.
 
 WHAT GETS INSTALLED
   Setu-Console.msi  -> C:\Program Files\Setu\Console\SetuConsole.exe
@@ -28,9 +26,11 @@ WHAT GETS INSTALLED
 NOTES
   - The apps are self-contained: the lab PCs do NOT need any .NET
     runtime installed.
-  - setu.json is refreshed on upgrade. It contains no secret.
+  - setu.json holds only the port. The console a lab PC trusts is in
+    HKLM\Software\Setu, written by the installer the console saves, and
+    kept by later installers that do not name one.
   - The agent MSI closes a running agent and starts the new one.
-  - To ship an update: build.bat 1.7.4 (any higher number), install the
+  - To ship an update: build.bat 1.8.1 (any higher number), install the
     new Setu-Console.msi, then use Updates in the console. The version is
     set only in build.bat.
   - Setu-Console.msi contains Setu-Agent.msi, so it is large.

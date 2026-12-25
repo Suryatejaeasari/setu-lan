@@ -41,25 +41,20 @@ time and sees the others' cursors. This is the same file as above, on the second
 
 ## Get started
 
-There are no ready-made installers, on purpose: each lab builds its own, so its PCs trust only
-its own console. On the PC that will run the console:
+1. Download **Setu-Console.msi** from [Releases](https://github.com/Suryatejaeasari/setu-lan/releases)
+   and install it on the PC that will run the console. It is the only file you need.
+2. Open **Setu Console** and click **Set up lab PCs**. It saves `Setu-Agent.msi`, an installer
+   made for your console.
+3. Run that file on a lab PC. Try one PC first.
+4. In the console, click **New PCs waiting**, compare the ID with the one on that PC, and approve it.
 
-```powershell
-winget install Microsoft.DotNet.SDK.10
-winget install --id WiXToolset.WiXToolset -e
-```
+Setu runs on 64-bit Windows 10 and 11 and needs nothing else. The installers are not code-signed, so
+Windows warns about an unknown publisher. Compare the SHA-256 on the release page with
+`certutil -hashfile Setu-Console.msi SHA256`, or [build it yourself](docs/BUILD.md).
 
-Open a new window, then:
-
-```powershell
-git clone https://github.com/Suryatejaeasari/setu-lan.git
-cd setu-lan\installer
-.\build.bat
-```
-
-Answer **Y**, and you get `Setu-Console.msi` for your PC and `Setu-Agent.msi` for the lab PCs.
-Set your console's address first: **[the full guide](docs/BUILD.md)** explains every step and
-the common errors.
+The download is the same for everybody. Each console creates its own identity, and the installer
+it saves makes the lab PCs trust that console and no other. Newer versions are sent to the lab PCs
+from the console.
 
 Only install Setu on PCs you are allowed to manage, and tell the people who use them.
 
@@ -88,7 +83,7 @@ all edits in order (operational transformation), so everyone ends up with the sa
 
 | Risk | What Setu does |
 |---|---|
-| Fake console | Lab PCs accept one console, pinned by its public key, over TLS |
+| Fake console | Lab PCs accept one console, pinned by its public key, over TLS. The key comes with the installer, not from the network |
 | A PC pretending to be another | Every user on a PC has a private key, proves it with a signed challenge, and is approved once |
 | Fake or damaged update | Only the pinned console can send one. Version and SHA-256 are checked, and older versions refused |
 | Flooding | Limits on messages, connections and packet size |
@@ -98,7 +93,7 @@ all edits in order (operational transformation), so everyone ends up with the sa
 - Whoever controls the console user's Windows account can install software on every lab PC. Lock that PC.
 - Chat is encrypted on the network but not end-to-end: it passes through the console.
 - The installers are not code-signed, and nobody independent has audited Setu.
-- Setu carries .NET 10 inside its installers, so security fixes for .NET reach your PCs only when you build and send an update.
+- Setu carries .NET 10 inside its installers, so security fixes for .NET reach your PCs only with a new version of Setu.
 
 ## For developers
 

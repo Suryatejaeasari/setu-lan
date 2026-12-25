@@ -348,6 +348,12 @@ a.Do(s => s.CancelUpdate("PC18")); Check("an update can be cancelled", !a.Get(s 
 foreach (var s in svc) s.Stop();
 pcs = pcs6; await Until(() => pcs.All(p => p.On), 12000);
 
+// the installer for the lab PCs: only an identity and an address may go into it
+Check("addresses and PC names are accepted", new[] { "10.0.0.5", "192.168.0.10", "LAB-CONSOLE", "console.lab.local" }.All(LabInstaller.IsAddress));
+Check("anything else is refused", !new[] { "", " ", "1.2.3", "1.2.3.400", "10.0.0.5'", "[SystemFolder]", "a b", "x`y", new string('a', 300) }.Any(LabInstaller.IsAddress));
+Check("a wrong identity is refused", new[] { "", "1234", new string('Z', 64), new string('\'', 64) }.All(p => { try { LabInstaller.Make("none", "none", p, null); return false; } catch (ArgumentException) { return true; } }));
+Check("the address of this PC is usable", LabInstaller.MyAddress() is var mine && (mine == "" || LabInstaller.IsAddress(mine)));
+
 // idle cost
 var me = Process.GetCurrentProcess(); await Task.Delay(500);
 var c0 = me.TotalProcessorTime; await Task.Delay(20000); me.Refresh();

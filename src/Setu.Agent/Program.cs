@@ -94,7 +94,7 @@ sealed partial class AgentApp
         _nickPath = Path.Combine(_dataDir, "nick.txt");
         _logPath = Path.Combine(_dataDir, "agent-log.txt");
 
-        try { _cfg = SetuConfig.Load(Path.Combine(_root, "setu.json")); }
+        try { _cfg = SetuConfig.LoadInstalled(Path.Combine(_root, "setu.json")); }
         catch (Exception ex) { Log("config load failed: " + ex.Message); }
         if (File.Exists(_ipCache)) _consoleIp = File.ReadAllText(_ipCache).Trim();
         if (File.Exists(_nickPath)) _nick = File.ReadAllText(_nickPath).Trim();

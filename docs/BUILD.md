@@ -1,15 +1,12 @@
-# Build your own installers
+# Build Setu yourself
 
-Setu has no ready-made installers to download. You build two `.msi` files yourself, on the PC
-that will run the console. It takes a few commands.
-
-**Why?** The build writes the public identity of *your* console into the installer for the lab
-PCs. That is how they recognise your console and refuse every other one. An installer built by
-somebody else would trust *their* console.
+You do not need this to use Setu: the [release](https://github.com/Suryatejaeasari/setu-lan/releases)
+has a ready-made installer. Build it when you change the code, or when you prefer not to trust a
+download. It takes a few commands.
 
 ## 1. Install the tools
 
-You need these only on the PC that builds. The lab PCs need nothing.
+You need these only on the PC that builds. No other PC needs them.
 
 Open **PowerShell** and run:
 
@@ -35,63 +32,51 @@ cd setu-lan
 
 Or choose **Code > Download ZIP** on GitHub and extract it.
 
-## 3. Set the address of your console
-
-Find the IPv4 address of this PC with `ipconfig`. Put it in `src\Setu.Agent\setu.json` and
-`src\Setu.Console\setu.json`:
-
-```json
-{
-  "port": 50600,
-  "console": "192.168.0.10"
-}
-```
-
-A fixed address is best. If it changes later, the lab PCs also search for the console on the
-same network.
-
-## 4. Build
-
-Sign in as the Windows user who will run the console. Then:
+## 3. Build
 
 ```powershell
 cd installer
 .\build.bat
 ```
 
-The first build downloads some packages, so it needs the internet. After the apps are built it asks:
+The first build downloads some packages, so it needs the internet. At the end it prints the
+SHA-256 of the result.
 
-> Is this the PC that runs Setu Console, signed in as the user who runs it?
-
-Answer **Y**. With **N**, each lab PC trusts the first console that approves it, and updates
-from the console are switched off.
-
-You get two files in the `installer` folder:
-
-| File | Install it on |
+| File | What it is |
 |---|---|
-| `Setu-Console.msi` | your PC, the one with the console |
-| `Setu-Agent.msi` | every lab PC |
+| `Setu-Console.msi` | the installer. It contains everything, also the part for the lab PCs |
+| `Setu-Agent.msi` | only that part. It refuses to install, because it does not know a console yet |
 
-## 5. Install
+Nothing about your PC or your lab goes in, so you can share `Setu-Console.msi`.
+
+## 4. Install
 
 1. Install `Setu-Console.msi` on your PC and open **Setu Console**.
-2. Install `Setu-Agent.msi` on **one** lab PC first. The installers are not code-signed, so
-   Windows may show a warning about an unknown publisher.
-3. In the console, click **New PCs waiting**. Compare the ID with the one at the bottom of the
+2. Click **Set up lab PCs** and save the installer to a USB stick or a shared folder.
+3. Run it on **one** lab PC first. Windows may warn about an unknown publisher, because the
+   installers are not code-signed.
+4. In the console, click **New PCs waiting**. Compare the ID with the one at the bottom of the
    Setu window on that PC, then approve it.
-4. When that PC works, install the rest.
-5. For VS Code: right-click the Setu icon near the clock, choose **Add Setu to VS Code**, and
+5. When that PC works, install the rest.
+6. For VS Code: right-click the Setu icon near the clock, choose **Add Setu to VS Code**, and
    open VS Code again.
 
-## 6. Update later
+## 5. Update later
 
 ```powershell
-.\build.bat 1.7.4
+.\build.bat 1.8.1
 ```
 
 Use a higher number every time. Close the console, install the new `Setu-Console.msi`, then
 click **Updates** in the console. Try one PC before **Update all**.
+
+## How one installer fits every lab
+
+The console creates its own key the first time it starts. When you click **Set up lab PCs**, it
+copies the `Setu-Agent.msi` it came with and writes two properties into the copy: `SETUPIN`, the
+fingerprint of its public key, and `SETUADDRESS`, its address. Installing that copy stores both in
+`HKEY_LOCAL_MACHINE\Software\Setu`, where only administrators can write. The updates it sends are
+the same kind of copy.
 
 ## If something goes wrong
 
@@ -100,14 +85,15 @@ click **Updates** in the console. Try one PC before **Update all**.
 | `dotnet was not found` or `WiX v3 was not found` | Install the tool from step 1 and open a new window |
 | `Your .NET SDK is too old` or `NETSDK1045` | Install the .NET 10 SDK and open a new window. An older one can stay installed |
 | The build cannot delete or write a file | Close Setu Console and any window showing the `installer` folder, then build again |
+| `This installer does not know your console` | You ran the `Setu-Agent.msi` from the build. Use the one that **Set up lab PCs** saves |
 | Setup says a newer version is already installed | Build with a higher number |
-| A lab PC never appears in the console | Check the address in `setu.json`, that both PCs are on the same network, and that no other firewall blocks TCP port 50600 on the console PC |
-| The console says the installer was not built for it | Build again on the console PC, signed in as its user, and answer Y |
+| A lab PC never appears in the console | Check the address in **Set up lab PCs**, that both PCs are on the same network, and that no other firewall blocks TCP port 50600 on the console PC |
 
 Logs are in `%LOCALAPPDATA%\Setu`. Update logs on a lab PC are in `C:\Program Files\Setu\Update`.
 
 ## Keep these private
 
-- **Your `.msi` files.** They contain your console's address and identity.
 - **`%LOCALAPPDATA%\Setu\console-identity.bin`** on the console PC. It is the private key that
-  every lab PC trusts. If it is lost, build and install the agents again.
+  every lab PC trusts. If it is lost, save a new installer and install it on every lab PC again.
+- The `Setu-Agent.msi` that the console saves holds no secret, but it contains your console's
+  address and works only with your console. There is no reason to publish it.

@@ -1,56 +1,33 @@
 ===========================================================
- SETU - guide   (v1.7.3)
+ SETU - guide   (v1.8.0)
 ===========================================================
 
-Two apps, one shared config (setu.json):
+Two apps:
   - Setu Console : runs on YOUR PC. Maps the lab,
                    sends notifications, runs class + private chat.
   - Setu Agent   : runs in the tray of each lab PC. Reports
                    status and shows messages. Autostarts at logon.
 
 All traffic is encrypted. Each PC has its own identity and you approve
-it once on the console. setu.json holds no secret.
+it once on the console.
 
 -----------------------------------------------------------
- A. BUILD (once, on the PC that will run the console)
+ A. YOUR PC (console)
 -----------------------------------------------------------
-The step-by-step version, with common errors, is in docs\BUILD.md.
-
-Install on the BUILD PC only:
-  1. .NET 10 SDK     -> https://dotnet.microsoft.com/download/dotnet/10.0
-  2. WiX Toolset v3  -> https://wixtoolset.org/  (gives candle.exe / light.exe)
-
-Put the address of your console PC in "console" in these files:
-  src\Setu.Agent\setu.json  and  src\Setu.Console\setu.json
-
-Then:
-  > cd installer
-  > build.bat
-
-The build asks if this PC runs the console. Build on that PC, signed in
-as the user who runs it, and press Y: agents then trust only your
-console, and it can send them updates.
-
-This publishes both apps (self-contained - lab PCs need NO runtime)
-and produces:
-  installer\Setu-Console.msi
-  installer\Setu-Agent.msi
-
------------------------------------------------------------
- B. YOUR PC (console)
------------------------------------------------------------
-  1. A static IP is best, but not required: if it
-     changes, agents find the console by broadcast (same network only,
-     and only if you pressed Y in the build).
-  2. Install Setu-Console.msi.
-  3. Open "Setu Console" from the Desktop or Start menu.
+  1. Install Setu-Console.msi. It is the only file you need.
+     (To make it yourself, see docs\BUILD.md.)
+  2. Open "Setu Console" from the Desktop or Start menu.
      (Konami: Up Up Down Down Left Right Left Right B A brings it to front.)
+  A static IP is best, but not required: if it changes, the lab PCs find
+  the console by broadcast (same network only).
 
 -----------------------------------------------------------
- C. LAB PCs (agents)
+ B. LAB PCs (agents)
 -----------------------------------------------------------
-  1. Install Setu-Agent.msi.
-  2. The agent starts by itself after the install, and at every logon.
+  1. In the console, click "Set up lab PCs" and save the installer to a USB
+     stick or a shared folder. It is made for your console: the PCs you
+     install it on trust only that one.
+  2. Run it on the lab PC. Setu starts by itself, now and at every logon.
      (If it does not, open "Setu" from the Start menu.)
   3. On the console click "New PCs waiting", compare the ID with the one
      on the PC (open "Setu" from the Start menu) and approve it.
@@ -58,11 +35,12 @@ and produces:
 Each Windows user on a PC has a separate ID and is approved separately.
 
 -----------------------------------------------------------
- D. USING THE CONSOLE
+ C. USING THE CONSOLE
 -----------------------------------------------------------
   Tiles          : one per PC. Dot = Online / High CPU / Stale / Offline.
                    Click a tile to inspect IP / MAC / OS / uptime / CPU / RAM.
   Edit layout    : toggle ON, then drag tiles to match the room. Saved.
+  Set up lab PCs : save the installer that makes a lab PC trust this console.
   Add PC         : make a tile ahead of time (matches by computer name).
   Message        : send a blue pop-up notification to one PC.
   Notify all     : pop-up to every PC.
@@ -79,7 +57,7 @@ Each Windows user on a PC has a separate ID and is approved separately.
                    student is available again.
   Available/Busy : while busy you get no chat notifications. The Chats button
                    still counts, and students see that you are busy.
-  Updates        : send a new version to one PC or to all (section E).
+  Updates        : send a new version to one PC or to all (section D).
   Your own tile  : drag it to your place; "Change my name" is in its panel.
   Rename / Remove: relabel or drop a tile.
 
@@ -128,22 +106,17 @@ chats or who is chatting; you see messages only when one is reported.
   Kept: names, layout and approved PCs.
 
 -----------------------------------------------------------
- E. UPDATING
+ D. UPDATING
 -----------------------------------------------------------
-TEST IT ON ONE PC FIRST: install 1.7.3 on your PC and one lab PC, build
-again with a higher number (build.bat 1.7.4), install the new
-Setu-Console.msi on your PC, then Updates > Update next to that lab PC.
-It should say Downloading, Installing, then Up to date, and Setu should
-be back in that PC's tray.
-
-EVERY UPDATE: build.bat with a higher version, install
-Setu-Console.msi on your PC, click Updates, try one PC, then Update all.
+Close Setu Console, install the new Setu-Console.msi on your PC, open it,
+click Updates, try ONE PC, then Update all.
+  - It should say Downloading, Installing, then Up to date, and Setu should
+    be back in that PC's tray.
   - Nothing is installed until you click.
   - Setu closes on that PC for a moment. Open chats there are deleted.
   - PCs that are off are updated when they are next on. Nobody has to be
     signed in.
-  - Always build on the PC that runs the console and answer Y. The console
-    refuses to send an installer that was built for another console.
+  - PCs with Setu 1.6 or newer need no visit.
 
 How it works: a Windows service "Setu Update" on each PC connects to your
 console. It has the rights to install software, so it accepts an installer
@@ -153,7 +126,7 @@ install software on every lab PC: lock that PC when you leave it.
 Logs on a lab PC: C:\Program Files\Setu\Update\
 
 Keep %LOCALAPPDATA%\Setu\console-identity.bin on the console PC. If it is
-lost (new PC, Windows reinstall), rebuild and reinstall the agents.
+lost (new PC, Windows reinstall), use Set up lab PCs again on every PC.
 
 Logs (per machine):  %LOCALAPPDATA%\Setu\
   console-log.txt / agent-log.txt, layout.json, approved-pcs.json

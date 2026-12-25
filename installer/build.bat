@@ -3,12 +3,14 @@ REM ============================================================
 REM  Setu build: publishes the .NET apps, then builds both MSIs.
 REM  Needs: .NET 10 SDK or newer, and WiX Toolset v3. See docs\BUILD.md.
 REM  Run from this folder:  build.bat           (version below)
-REM                    or:  build.bat 1.7.4     (another version)
+REM                    or:  build.bat 1.8.1     (another version)
 REM  Every update needs a higher version number than the last one.
+REM  Nothing about a PC or a lab goes in, so the result can be shared. (DebugType=none:
+REM  otherwise the programs contain the folder names of the PC that built them.)
 REM ============================================================
 setlocal
 cd /d "%~dp0"
-set VER=1.7.3
+set VER=1.8.0
 if not "%~1"=="" set VER=%~1
 
 REM --- are the tools there? The WiX installer sets the variable WIX but not PATH.
@@ -19,12 +21,8 @@ dotnet --list-sdks | findstr /R /B /C:"[1-9][0-9]\." >nul
 if errorlevel 1 goto olddotnet
 where candle >nul 2>nul
 if errorlevel 1 goto nowix
-echo Console address for the lab PCs:
-findstr /C:"console" ..\src\Setu.Agent\setu.json
-echo If that is not the address of this PC, press Ctrl+C and change setu.json (docs\BUILD.md, step 3).
-echo.
 
-set OPT=-c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:Version=%VER%
+set OPT=-c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:Version=%VER% -p:DebugType=none
 echo Building Setu %VER%
 if exist publish rmdir /s /q publish
 if exist Setu-Agent.msi del Setu-Agent.msi
@@ -48,19 +46,6 @@ if errorlevel 1 goto err
 if exist publish\Update\*.dll goto extra
 
 echo.
-echo Is this the PC that runs Setu Console, signed in as the user who runs it?
-echo   Y = agents trust only this console, and it can send them updates (recommended)
-echo   N = each agent trusts the first console that approves it, no automatic updates
-choice /C YN /N /M "Y or N: "
-if errorlevel 2 goto nopin
-start "" /wait publish\Console\SetuConsole.exe --pin-agents "%~dp0publish\Agent\setu.json"
-if errorlevel 1 goto err
-findstr /C:"consolePin" publish\Agent\setu.json >nul
-if errorlevel 1 goto err
-echo Console identity added to the agent.
-:nopin
-
-echo.
 echo === [4/5] Building Setu-Agent.msi ===
 candle -nologo -arch x64 -dVersion=%VER%.0 Setu-Agent.wxs
 if errorlevel 1 goto err
@@ -76,8 +61,11 @@ if errorlevel 1 goto err
 
 echo.
 echo === DONE: Setu %VER% ===
-echo   Setu-Console.msi   install it on your PC. It sends the update to the lab PCs.
-echo   Setu-Agent.msi     only for PCs that do not have Setu 1.6 or newer yet.
+echo   Setu-Console.msi   install it on your PC, or share it. It contains everything.
+echo   To set up lab PCs, click "Set up lab PCs" in the console.
+echo   Setu-Agent.msi here is only a part of it and does not install by itself.
+echo.
+certutil -hashfile Setu-Console.msi SHA256
 goto :eof
 
 :nodotnet

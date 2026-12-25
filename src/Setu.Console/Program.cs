@@ -27,18 +27,6 @@ static class Program
     [STAThread]
     static int Main(string[] args)
     {
-        // used by build.bat: write this console's public identity into the agents' setu.json
-        if (args.Length == 2 && args[0] == "--pin-agents")
-        {
-            try
-            {
-                var cfg = SetuConfig.Load(args[1]);
-                cfg.ConsolePin = Identity.Pin(Cert());
-                cfg.Save(args[1]);
-                return 0;
-            }
-            catch (Exception ex) { Crash.Dump("console", ex, true); return 1; }
-        }
         var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Crash.Dump("console", e.ExceptionObject as Exception, true);
         app.DispatcherUnhandledException += (_, e) => { Crash.Dump("console", e.Exception, true); e.Handled = true; };
@@ -64,6 +52,7 @@ sealed partial class ConsoleWindow : Window
     // toolbar toggles
     Button _btnEdit = null!, _btnChat = null!, _btnReplies = null!, _btnNaming = null!, _btnPeers = null!, _btnReports = null!, _btnBusy = null!;
     ReportsWindow? _reports;
+    SetupWindow? _setup;
     int _reportsSeen;
     const string Me = "*me*";   // this PC's own tile
     bool _editLayout;
@@ -122,7 +111,7 @@ sealed partial class ConsoleWindow : Window
         {
             _srv.Start();
             StartEditor();
-            LoadPackage();
+            _ = LoadPackage();
             try { _konami = new KonamiHook(() => Dispatcher.Invoke(FocusSelf)); } catch { }
         };
         Closing += (_, __) => { SaveLayout(); _srv.Stop(); _ed?.Stop(); _konami?.Dispose(); };
@@ -147,7 +136,8 @@ sealed partial class ConsoleWindow : Window
             b.Click += h;
             return b;
         }
-        bar.Children.Add(Mk("Add PC", (_, __) => AddPc(), Theme.Blue));
+        bar.Children.Add(Mk("Set up lab PCs", (_, __) => OpenSetup(), Theme.Blue));
+        bar.Children.Add(Mk("Add PC", (_, __) => AddPc()));
         _btnEdit = Mk("Edit layout: OFF", (_, __) => ToggleEdit());
         _btnChat = Mk("Class chat: OFF", (_, __) => ToggleChat());
         _btnReplies = Mk("Allow replies: OFF", (_, __) => ToggleReplies());
@@ -223,24 +213,49 @@ sealed partial class ConsoleWindow : Window
     }
 
     // ---------------- updates ----------------
-    // The installer for the lab PCs comes with the console. Reading it takes a moment, so not on this thread.
-    async void LoadPackage()
+    // The installer for the lab PCs comes with the console, the same for everybody. This makes
+    // the copy that trusts this console: for the updates and for "Set up lab PCs".
+    // It takes a moment, so not on this thread.
+    public string LabMsi = "";
+    public string LabAddress => _labAddress;
+    string _labAddress = "";
+    readonly System.Threading.SemaphoreSlim _making = new(1, 1);
+    string AddressPath => Path.Combine(_dataDir, "address.txt");
+
+    public async System.Threading.Tasks.Task<bool> LoadPackage(string? address = null)
     {
-        string msi = Path.Combine(AppContext.BaseDirectory, "Setu-Agent.msi"), json = Path.Combine(AppContext.BaseDirectory, "Setu-Agent.json");
+        string original = Path.Combine(AppContext.BaseDirectory, "Setu-Agent.msi");
+        await _making.WaitAsync();
         try
         {
-            if (!File.Exists(msi) || !File.Exists(json)) { UpdateProblem = "This console was installed without the installer for the lab PCs."; return; }
-            // An installer made for another console would cut every PC off from this one.
-            if (!string.Equals(SetuConfig.Load(json).ConsolePin, _srv.Pin, StringComparison.OrdinalIgnoreCase))
+            if (!File.Exists(original)) { UpdateProblem = "This console was installed without the installer for the lab PCs."; return false; }
+            string saved = File.Exists(AddressPath) ? File.ReadAllText(AddressPath).Trim() : "";
+            string ip = address ?? (LabInstaller.IsAddress(saved) ? saved : LabInstaller.MyAddress());
+            // a new name each time: the copy in use stays open and cannot be replaced
+            string msi = Path.Combine(_dataDir, $"lab-installer-{Guid.NewGuid():N}.msi"), pin = _srv.Pin;
+            var p = await System.Threading.Tasks.Task.Run(() =>
             {
-                UpdateProblem = "The installer for the lab PCs was not built for this console. Run build.bat again on this PC, signed in as you, and answer Y.";
-                return;
-            }
-            var p = await System.Threading.Tasks.Task.Run(() => UpdatePackage.Open(msi, Protocol.AppVersion));
+                foreach (var old in Directory.GetFiles(_dataDir, "lab-installer-*")) try { File.Delete(old); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // the one in use
+                LabInstaller.Make(original, msi, pin, ip);
+                return UpdatePackage.Open(msi, Protocol.AppVersion);
+            });
+            if (address != null) File.WriteAllText(AddressPath, address);
+            _labAddress = ip; LabMsi = msi; UpdateProblem = "";
             _srv.SetPackage(p, Path.Combine(_dataDir, "updates.json"));
+            return true;
         }
-        catch (Exception ex) { UpdateProblem = "The installer for the lab PCs could not be read: " + ex.Message; }
-        finally { QueueRefresh(); }
+        catch (Exception ex) { UpdateProblem = "The installer for the lab PCs could not be made: " + ex.Message; return false; }
+        finally { _making.Release(); QueueRefresh(); }
+    }
+
+    void OpenSetup()
+    {
+        if (_setup == null)
+        {
+            _setup = new SetupWindow(this);
+            _setup.Closed += (_, __) => _setup = null;
+        }
+        _setup.Show(); _setup.Activate();
     }
 
     void OpenUpdates()

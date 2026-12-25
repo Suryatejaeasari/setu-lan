@@ -9,7 +9,7 @@ using Setu.Core;
 namespace Setu.Update;
 
 // A Windows service, because installing software needs more rights than a student has.
-// It listens to nobody: it connects out, only to the console named in setu.json, and it
+// It listens to nobody: it connects out, only to the console that the installer named, and it
 // reads and writes only inside Program Files, where students cannot change anything.
 sealed class UpdateService : ServiceBase
 {
@@ -38,7 +38,7 @@ sealed class UpdateService : ServiceBase
             Directory.CreateDirectory(Work);
             var log = new FileInfo(Path.Combine(Work, "update-log.txt"));
             if (log.Exists && log.Length > 1_000_000) log.Delete();
-            var cfg = SetuConfig.Load(Path.Combine(Agent, "setu.json"));
+            var cfg = SetuConfig.LoadInstalled(Path.Combine(Agent, "setu.json"));
             var client = new UpdateClient(cfg, Environment.MachineName, Protocol.AppVersion, Work, InstallAsync, Log);
             if (client.AfterInstall) StartAgents();
             await client.RunAsync(_stop.Token);

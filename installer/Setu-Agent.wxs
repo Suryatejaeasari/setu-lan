@@ -1,15 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Setu Agent installer (WiX v3). Wraps the self-contained .NET publish in publish\Agent.
+     This file is the same for everybody: it does not know any console and refuses to install.
+     The console makes a copy that knows it (Setu.Core/LabInstaller.cs sets SETUPIN and SETUADDRESS).
      The agent is a hidden tray app that autostarts at logon and connects out to the console. -->
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <Product Id="*" Name="Setu Agent" Language="1033" Version="$(var.Version)"
            Manufacturer="Setu" UpgradeCode="B8A546E1-E92B-4573-99B6-455B7CD2920A">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine"
              Description="Setu Agent - lab PC reporter and messenger" />
-    <MajorUpgrade DowngradeErrorMessage="A newer version of Setu Agent is already installed." />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Setu Agent is already installed." AllowSameVersionUpgrades="yes" />
     <MediaTemplate EmbedCab="yes" />
     <Icon Id="setu.ico" SourceFile="setu.ico" />
     <Property Id="ARPPRODUCTICON" Value="setu.ico" />
+
+    <!-- The console this PC trusts. A copy without one keeps the console from the last install. -->
+    <Property Id="SETUPIN" Secure="yes" />
+    <Property Id="SETUADDRESS" Secure="yes" />
+    <Property Id="OLDPIN" Secure="yes">
+      <RegistrySearch Id="findPin" Root="HKLM" Key="Software\Setu" Name="ConsolePin" Type="raw" Win64="yes" />
+    </Property>
+    <Property Id="OLDADDRESS" Secure="yes">
+      <RegistrySearch Id="findAddress" Root="HKLM" Key="Software\Setu" Name="ConsoleAddress" Type="raw" Win64="yes" />
+    </Property>
+    <SetProperty Id="SETUPIN" Value="[OLDPIN]" After="AppSearch" Sequence="both">OLDPIN AND NOT SETUPIN</SetProperty>
+    <SetProperty Id="SETUADDRESS" Value="[OLDADDRESS]" After="SetSETUPIN" Sequence="both">OLDADDRESS AND NOT SETUADDRESS AND SETUPIN = OLDPIN</SetProperty>
+    <Condition Message="This installer does not know your console. On the PC with Setu Console, click &quot;Set up lab PCs&quot; and use the installer that it saves.">Installed OR SETUPIN</Condition>
 
     <!-- Close the running agent first (its exe is in use), start the new one at the end.
          Both run as the user who double-clicked the MSI. -->
@@ -48,11 +63,15 @@
         <RegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Run"
                        Name="SetuAgent" Type="string" Value="&quot;[AGENTDIR]SetuAgent.exe&quot; --hidden" />
       </Component>
+      <Component Id="cConsole" Guid="5C1B6C0E-6E0B-4C0B-9B63-2F5D2B7A9E41">
+        <RegistryValue Root="HKLM" Key="Software\Setu" Name="ConsolePin" Type="string" Value="[SETUPIN]" KeyPath="yes" />
+        <RegistryValue Root="HKLM" Key="Software\Setu" Name="ConsoleAddress" Type="string" Value="[SETUADDRESS]" />
+      </Component>
       <!-- config: refreshed on upgrade (contains no secret) -->
       <Component Id="cAgentCfg" Guid="*">
         <File Id="fAgentCfg" Source="publish\Agent\setu.json" KeyPath="yes" />
       </Component>
-      <!-- installs new versions, only from the console named in setu.json -->
+      <!-- installs new versions, only from the console named above -->
       <Component Id="cUpdate" Guid="*">
         <File Id="fUpdateExe" Source="publish\Update\SetuUpdate.exe" KeyPath="yes" />
         <ServiceInstall Id="siUpdate" Name="SetuUpdate" DisplayName="Setu Update" Type="ownProcess" Start="auto"
