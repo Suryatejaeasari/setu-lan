@@ -69,7 +69,7 @@
       </Component>
       <!-- config: refreshed on upgrade (contains no secret) -->
       <Component Id="cAgentCfg" Guid="*">
-        <File Id="fAgentCfg" Source="publish\Agent\setu.json" KeyPath="yes" />
+        <File Id="fAgentCfg" Source="..\src\Setu.Agent\setu.json" KeyPath="yes" />
       </Component>
       <!-- installs new versions, only from the console named above -->
       <Component Id="cUpdate" Guid="*">
@@ -83,7 +83,7 @@
         <File Id="fAgentVsix" Source="..\vscode\setu-vscode.vsix" KeyPath="yes" />
       </Component>
       <Component Id="cAgentIco" Guid="*">
-        <File Id="fAgentIco" Source="publish\Agent\setu.ico" KeyPath="yes" />
+        <File Id="fAgentIco" Source="setu.ico" KeyPath="yes" />
       </Component>
     </ComponentGroup>
 

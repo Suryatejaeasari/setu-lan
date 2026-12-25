@@ -37,7 +37,7 @@
       </Component>
       <!-- config: refreshed on upgrade (contains no secret) -->
       <Component Id="cConsoleCfg" Guid="*">
-        <File Id="fConsoleCfg" Source="publish\Console\setu.json" KeyPath="yes" />
+        <File Id="fConsoleCfg" Source="..\src\Setu.Console\setu.json" KeyPath="yes" />
       </Component>
       <!-- the installer for the lab PCs. The console makes its own copy of it -->
       <Component Id="cAgentMsi" Guid="*">
@@ -47,7 +47,7 @@
         <File Id="fConsoleVsix" Source="..\vscode\setu-vscode.vsix" KeyPath="yes" />
       </Component>
       <Component Id="cConsoleIco" Guid="*">
-        <File Id="fConsoleIco" Source="publish\Console\setu.ico" KeyPath="yes" />
+        <File Id="fConsoleIco" Source="setu.ico" KeyPath="yes" />
       </Component>
     </ComponentGroup>
 
