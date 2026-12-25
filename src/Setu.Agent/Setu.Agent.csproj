@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>SetuAgent</AssemblyName>
+    <ApplicationIcon>setu.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Setu.Core\Setu.Core.csproj" />
+    <ProjectReference Include="..\Setu.Ui\Setu.Ui.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="setu.ico" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="setu.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\vscode\setu-vscode.vsix" Link="setu-vscode.vsix" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+</Project>

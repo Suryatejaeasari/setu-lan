@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Setu Agent installer (WiX v3). Wraps the self-contained .NET publish in publish\Agent.
+     The agent is a hidden tray app that autostarts at logon and connects out to the console. -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Setu Agent" Language="1033" Version="$(var.Version)"
+           Manufacturer="Setu" UpgradeCode="B8A546E1-E92B-4573-99B6-455B7CD2920A">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine"
+             Description="Setu Agent - lab PC reporter and messenger" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Setu Agent is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="setu.ico" SourceFile="setu.ico" />
+    <Property Id="ARPPRODUCTICON" Value="setu.ico" />
+
+    <!-- Close the running agent first (its exe is in use), start the new one at the end.
+         Both run as the user who double-clicked the MSI. -->
+    <CustomAction Id="StopAgent" Directory="TARGETDIR" Impersonate="yes" Return="ignore"
+                  ExeCommand="&quot;[System64Folder]taskkill.exe&quot; /F /IM SetuAgent.exe" />
+    <CustomAction Id="StartAgent" FileKey="fAgentExe" ExeCommand="" Impersonate="yes" Return="asyncNoWait" />
+    <!-- When the update service runs this installer (SETUSERVICE=1) it starts the agent itself, as the
+         signed-in student. A real uninstall also removes what the service wrote. -->
+    <Property Id="SETUSERVICE" Secure="yes" />
+    <CustomAction Id="CleanUpdate" Directory="TARGETDIR" Execute="deferred" Impersonate="no" Return="ignore"
+                  ExeCommand="&quot;[System64Folder]cmd.exe&quot; /c rmdir /s /q &quot;[SETUDIR]Update&quot;" />
+    <InstallExecuteSequence>
+      <Custom Action="StopAgent" Before="InstallValidate">NOT UPGRADINGPRODUCTCODE</Custom>
+      <Custom Action="StartAgent" After="InstallFinalize">NOT (REMOVE="ALL") AND NOT SETUSERVICE AND NOT (LogonUser="SYSTEM")</Custom>
+      <Custom Action="CleanUpdate" Before="InstallFinalize">REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE</Custom>
+    </InstallExecuteSequence>
+
+    <Feature Id="Main" Title="Setu Agent" Level="1">
+      <ComponentGroupRef Id="AgentFiles" />
+      <ComponentRef Id="AgentStartMenu" />
+    </Feature>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="SETUDIR" Name="Setu">
+          <Directory Id="AGENTDIR" Name="Agent" />
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder" />
+    </Directory>
+
+    <ComponentGroup Id="AgentFiles" Directory="AGENTDIR">
+      <!-- the program + autostart registry value (runs hidden at every logon) -->
+      <Component Id="cAgentExe" Guid="*">
+        <File Id="fAgentExe" Source="publish\Agent\SetuAgent.exe" KeyPath="yes" />
+        <RegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Run"
+                       Name="SetuAgent" Type="string" Value="&quot;[AGENTDIR]SetuAgent.exe&quot; --hidden" />
+      </Component>
+      <!-- config: refreshed on upgrade (contains no secret) -->
+      <Component Id="cAgentCfg" Guid="*">
+        <File Id="fAgentCfg" Source="publish\Agent\setu.json" KeyPath="yes" />
+      </Component>
+      <!-- installs new versions, only from the console named in setu.json -->
+      <Component Id="cUpdate" Guid="*">
+        <File Id="fUpdateExe" Source="publish\Update\SetuUpdate.exe" KeyPath="yes" />
+        <ServiceInstall Id="siUpdate" Name="SetuUpdate" DisplayName="Setu Update" Type="ownProcess" Start="auto"
+                        ErrorControl="normal" Account="LocalSystem" Vital="yes"
+                        Description="Installs new versions of Setu sent by this lab's Setu console." />
+        <ServiceControl Id="scUpdate" Name="SetuUpdate" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+      </Component>
+      <Component Id="cAgentVsix" Guid="*">
+        <File Id="fAgentVsix" Source="..\vscode\setu-vscode.vsix" KeyPath="yes" />
+      </Component>
+      <Component Id="cAgentIco" Guid="*">
+        <File Id="fAgentIco" Source="publish\Agent\setu.ico" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <Component Id="AgentStartMenu" Directory="ProgramMenuFolder" Guid="*">
+      <Shortcut Id="scAgent" Name="Setu"
+                Description="Open Setu"
+                Target="[AGENTDIR]SetuAgent.exe"
+                WorkingDirectory="AGENTDIR"
+                Icon="setu.ico" />
+      <RemoveFolder Id="rmAgentMenu" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\Setu\Agent" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Product>
+</Wix>

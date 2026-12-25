@@ -1,0 +1,19 @@
+bin/
+obj/
+.vs/
+*.user
+node_modules/
+installer/publish/
+*.msi
+*.wixobj
+*.wixpdb
+
+# private data of a real installation
+console-identity.bin
+agent-key.bin
+approved-pcs.json
+layout.json
+console.pin
+*-log.txt
+*-crash.txt
+install.log

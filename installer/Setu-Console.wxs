@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Setu Console installer (WiX v3). Wraps the self-contained .NET publish in publish\Console.
+     Build with build.bat (it publishes first, then compiles this). The version is set in build.bat. -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"
+     xmlns:fire="http://schemas.microsoft.com/wix/FirewallExtension">
+  <Product Id="*" Name="Setu Console" Language="1033" Version="$(var.Version)"
+           Manufacturer="Setu" UpgradeCode="7376258F-314B-49EE-9F74-3B04B8471FE1">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine"
+             Description="Setu Console - lab monitor and messenger" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Setu Console is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="setu.ico" SourceFile="setu.ico" />
+    <Property Id="ARPPRODUCTICON" Value="setu.ico" />
+
+    <Feature Id="Main" Title="Setu Console" Level="1">
+      <ComponentGroupRef Id="ConsoleFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="SETUDIR" Name="Setu">
+          <Directory Id="CONSOLEDIR" Name="Console" />
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder" />
+      <Directory Id="DesktopFolder" Name="Desktop" />
+    </Directory>
+
+    <ComponentGroup Id="ConsoleFiles" Directory="CONSOLEDIR">
+      <!-- the program: replaced on every upgrade, carries the inbound firewall rule for TCP 50600 (and UDP, for discovery) -->
+      <Component Id="cConsoleExe" Guid="*">
+        <File Id="fConsoleExe" Source="publish\Console\SetuConsole.exe" KeyPath="yes" />
+        <fire:FirewallException Id="SetuInbound" Name="Setu Console" Port="50600" Protocol="tcp" Scope="any" />
+        <fire:FirewallException Id="SetuDiscovery" Name="Setu Console (discovery)" Port="50600" Protocol="udp" Scope="localSubnet" />
+      </Component>
+      <!-- config: refreshed on upgrade (contains no secret) -->
+      <Component Id="cConsoleCfg" Guid="*">
+        <File Id="fConsoleCfg" Source="publish\Console\setu.json" KeyPath="yes" />
+      </Component>
+      <!-- the installer it sends to the lab PCs, and the settings inside it -->
+      <Component Id="cAgentMsi" Guid="*">
+        <File Id="fAgentMsi" Source="Setu-Agent.msi" KeyPath="yes" />
+      </Component>
+      <Component Id="cAgentJson" Guid="*">
+        <File Id="fAgentJson" Name="Setu-Agent.json" Source="publish\Agent\setu.json" KeyPath="yes" />
+      </Component>
+      <Component Id="cConsoleVsix" Guid="*">
+        <File Id="fConsoleVsix" Source="..\vscode\setu-vscode.vsix" KeyPath="yes" />
+      </Component>
+      <Component Id="cConsoleIco" Guid="*">
+        <File Id="fConsoleIco" Source="publish\Console\setu.ico" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder" Guid="*">
+      <Shortcut Id="scConsole" Name="Setu Console"
+                Description="Open the Setu console"
+                Target="[CONSOLEDIR]SetuConsole.exe"
+                WorkingDirectory="CONSOLEDIR"
+                Icon="setu.ico" />
+      <RemoveFolder Id="rmConsoleMenu" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\Setu\Console" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Component Id="DesktopShortcut" Directory="DesktopFolder" Guid="*">
+      <Shortcut Id="scConsoleDesktop" Name="Setu Console"
+                Description="Open the Setu console"
+                Target="[CONSOLEDIR]SetuConsole.exe"
+                WorkingDirectory="CONSOLEDIR"
+                Icon="setu.ico" />
+      <RegistryValue Root="HKCU" Key="Software\Setu\Console" Name="desktop" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Product>
+</Wix>

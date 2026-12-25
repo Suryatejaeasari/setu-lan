@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>SetuConsole</AssemblyName>
+    <RootNamespace>Setu.ConsoleApp</RootNamespace>
+    <ApplicationIcon>setu.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Setu.Core\Setu.Core.csproj" />
+    <ProjectReference Include="..\Setu.Ui\Setu.Ui.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="setu.ico" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="setu.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\vscode\setu-vscode.vsix" Link="setu-vscode.vsix" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+</Project>

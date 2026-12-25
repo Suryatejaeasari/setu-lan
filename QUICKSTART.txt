@@ -1,0 +1,158 @@
+===========================================================
+ SETU - guide   (v1.7.1)
+===========================================================
+
+Two apps, one shared config (setu.json):
+  - Setu Console : runs on YOUR PC. Maps the lab,
+                   sends notifications, runs class + private chat.
+  - Setu Agent   : runs in the tray of each lab PC. Reports
+                   status and shows messages. Autostarts at logon.
+
+All traffic is encrypted. Each PC has its own identity and you approve
+it once on the console. setu.json holds no secret.
+
+-----------------------------------------------------------
+ A. BUILD (once, on the PC that will run the console)
+-----------------------------------------------------------
+Install on the BUILD PC only:
+  1. .NET 8 SDK      -> https://dotnet.microsoft.com/download/dotnet/8.0
+  2. WiX Toolset v3  -> https://wixtoolset.org/  (gives candle.exe / light.exe)
+     Make sure candle and light are on PATH.
+
+Put the address of your console PC in "console" in these files:
+  src\Setu.Agent\setu.json  and  src\Setu.Console\setu.json
+
+Then:
+  > cd installer
+  > build.bat
+
+The build asks if this PC runs the console. Build on that PC, signed in
+as the user who runs it, and press Y: agents then trust only your
+console, and it can send them updates.
+
+This publishes both apps (self-contained - lab PCs need NO runtime)
+and produces:
+  installer\Setu-Console.msi
+  installer\Setu-Agent.msi
+
+-----------------------------------------------------------
+ B. YOUR PC (console)
+-----------------------------------------------------------
+  1. A static IP is best, but not required: if it
+     changes, agents find the console by broadcast (same network only,
+     and only if you pressed Y in the build).
+  2. Install Setu-Console.msi.
+  3. Open "Setu Console" from the Desktop or Start menu.
+     (Konami: Up Up Down Down Left Right Left Right B A brings it to front.)
+
+-----------------------------------------------------------
+ C. LAB PCs (agents)
+-----------------------------------------------------------
+  1. Install Setu-Agent.msi.
+  2. The agent starts by itself after the install, and at every logon.
+     (If it does not, open "Setu" from the Start menu.)
+  3. On the console click "New PCs waiting", compare the ID with the one
+     on the PC (open "Setu" from the Start menu) and approve it.
+
+Each Windows user on a PC has a separate ID and is approved separately.
+
+-----------------------------------------------------------
+ D. USING THE CONSOLE
+-----------------------------------------------------------
+  Tiles          : one per PC. Dot = Online / High CPU / Stale / Offline.
+                   Click a tile to inspect IP / MAC / OS / uptime / CPU / RAM.
+  Edit layout    : toggle ON, then drag tiles to match the room. Saved.
+  Add PC         : make a tile ahead of time (matches by computer name).
+  Message        : send a blue pop-up notification to one PC.
+  Notify all     : pop-up to every PC.
+  Chats          : one window with the class chat and every PC.
+  Class chat     : group room. Turn it ON to let PCs see it.
+     - Allow replies : let students type in the class room.
+  Allow naming   : students choose their own name. The computer name stays
+                   visible, and nobody can take a name already in use.
+  Student chat   : OFF by default. ON lets students ask each other to chat.
+                   Both must agree. Turning it OFF ends all student chats.
+  Reports        : appears when a student reports a chat to you.
+  Notify anyway  : in the private chat with a busy PC. ON makes your messages
+                   there show a notification. Turns off by itself when that
+                   student is available again.
+  Available/Busy : while busy you get no chat notifications. The Chats button
+                   still counts, and students see that you are busy.
+  Updates        : send a new version to one PC or to all (section E).
+  Your own tile  : drag it to your place; "Change my name" is in its panel.
+  Rename / Remove: relabel or drop a tile.
+
+Notifications are always admin-only. The console does not show student
+chats or who is chatting; you see messages only when one is reported.
+
+-----------------------------------------------------------
+    WHAT STUDENTS SEE (Start menu -> Setu)
+-----------------------------------------------------------
+  Chats          : class chat, you, their own chats, and who is online.
+  Lab map        : your layout with names. Their own PC is highlighted.
+                   No IP, MAC, CPU or RAM.
+  Available/Busy : while busy, nobody can send them chat requests and no chat
+                   shows a notification, not even the class chat or your
+                   private messages. Only your notifications appear. The rest
+                   waits, counted, in the Setu window. Also in the tray menu.
+
+-----------------------------------------------------------
+    SETU IN VS CODE (optional, each user adds it once)
+-----------------------------------------------------------
+  Lab PCs   : right-click the Setu icon near the clock > Add Setu to VS Code.
+  Your PC   : click your own tile > Add Setu to VS Code.
+  Then close and open VS Code once. VS Code must be installed for that user
+  or for everyone, in its normal folder.
+
+  Panel     : chats, who is online, Available/Busy, Report, Block.
+  Send code : select code > right-click > Send Selected Code to a Chat.
+  Share live: open a file > share button (top right) > choose people > they
+              can edit, or only view. They must press Join.
+  - Only that one file is shared, never the folder. Nothing is run.
+  - Everybody edits the owner's file. The owner saves it. The others have it
+    in memory and can use "Save a copy".
+  - Students need an accepted chat first. "Student chat: OFF" stops it all,
+    for example during a test. You can share with any PC.
+  - Up to 100,000 characters per file. Ctrl+Z can also undo the last change
+    of somebody else.
+
+-----------------------------------------------------------
+    WHAT IS DELETED WHEN
+-----------------------------------------------------------
+  Chats are never written to disk.
+  Student chats and private chats with you: when that PC restarts, shuts
+  down or signs out.
+  Class chat: when you switch it off or close the console.
+  Everything: when you close the console.
+  Kept: names, layout and approved PCs.
+
+-----------------------------------------------------------
+ E. UPDATING
+-----------------------------------------------------------
+TEST IT ON ONE PC FIRST: install 1.7.1 on your PC and one lab PC, build
+again with a higher number (build.bat 1.7.2), install the new
+Setu-Console.msi on your PC, then Updates > Update next to that lab PC.
+It should say Downloading, Installing, then Up to date, and Setu should
+be back in that PC's tray.
+
+EVERY UPDATE: build.bat with a higher version, install
+Setu-Console.msi on your PC, click Updates, try one PC, then Update all.
+  - Nothing is installed until you click.
+  - Setu closes on that PC for a moment. Open chats there are deleted.
+  - PCs that are off are updated when they are next on. Nobody has to be
+    signed in.
+  - Always build on the PC that runs the console and answer Y. The console
+    refuses to send an installer that was built for another console.
+
+How it works: a Windows service "Setu Update" on each PC connects to your
+console. It has the rights to install software, so it accepts an installer
+only from your console's identity, only if newer, and only if undamaged.
+Whoever can use your Windows account on the console PC can therefore
+install software on every lab PC: lock that PC when you leave it.
+Logs on a lab PC: C:\Program Files\Setu\Update\
+
+Keep %LOCALAPPDATA%\Setu\console-identity.bin on the console PC. If it is
+lost (new PC, Windows reinstall), rebuild and reinstall the agents.
+
+Logs (per machine):  %LOCALAPPDATA%\Setu\
+  console-log.txt / agent-log.txt, layout.json, approved-pcs.json

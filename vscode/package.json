@@ -1,0 +1,41 @@
+{
+  "name": "setu-vscode",
+  "displayName": "Setu",
+  "description": "Lab chat and live code sharing over the LAN. Needs the Setu app on this PC.",
+  "version": "1.7.1",
+  "publisher": "setu",
+  "private": true,
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Other"],
+  "extensionKind": ["ui", "workspace"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": { "untrustedWorkspaces": { "supported": true }, "virtualWorkspaces": true },
+  "contributes": {
+    "viewsContainers": { "activitybar": [{ "id": "setu", "title": "Setu", "icon": "media/setu.svg" }] },
+    "views": { "setu": [{ "type": "webview", "id": "setu.panel", "name": "Setu" }] },
+    "commands": [
+      { "command": "setu.open", "title": "Open", "category": "Setu" },
+      { "command": "setu.shareFile", "title": "Share This File Live...", "category": "Setu", "icon": "$(live-share)" },
+      { "command": "setu.stopSharing", "title": "Stop Sharing This File", "category": "Setu", "icon": "$(debug-disconnect)" },
+      { "command": "setu.sendSelection", "title": "Send Selected Code to a Chat...", "category": "Setu" },
+      { "command": "setu.busy", "title": "Switch Available / Busy", "category": "Setu" }
+    ],
+    "menus": {
+      "editor/context": [
+        { "command": "setu.sendSelection", "when": "editorHasSelection && setu.connected", "group": "9_setu@1" },
+        { "command": "setu.shareFile", "when": "setu.connected && resourceScheme != setu && resourceScheme != setu-view", "group": "9_setu@2" }
+      ],
+      "editor/title": [
+        { "command": "setu.shareFile", "when": "setu.connected && !setu.shared && resourceScheme != setu && resourceScheme != setu-view", "group": "navigation" },
+        { "command": "setu.stopSharing", "when": "setu.shared", "group": "navigation" }
+      ],
+      "commandPalette": [
+        { "command": "setu.stopSharing", "when": "setu.shared" }
+      ]
+    }
+  },
+  "scripts": { "test": "node test/fuzz.js", "package": "vsce package --no-dependencies --allow-missing-repository --skip-license -o setu-vscode.vsix" }
+}
