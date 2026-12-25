@@ -6,57 +6,71 @@
 
 **Messaging, live code sharing and updates for a computer lab, over the local network only.**
 
-**[Download Setu](https://github.com/Suryatejaeasari/setu-lan/releases/latest)** &nbsp;|&nbsp; [Get started](#get-started) &nbsp;|&nbsp; [User guide](QUICKSTART.txt) &nbsp;|&nbsp; [What's new](CHANGELOG.md) &nbsp;|&nbsp; [Security](SECURITY.md)
+### [Download Setu 1.8.0 for Windows](https://github.com/Suryatejaeasari/setu-lan/releases/latest)
+
+[Get started](#get-started) &nbsp;|&nbsp; [User guide](QUICKSTART.txt) &nbsp;|&nbsp; [What's new](CHANGELOG.md) &nbsp;|&nbsp; [Build it yourself](docs/BUILD.md) &nbsp;|&nbsp; [Security](SECURITY.md)
 
 </div>
 
-![VS Code with the Setu panel: a private chat on the left, and a shared Python file with the cursors of two other people](docs/images/vscode-live-sharing.png)
+![The Setu console: a grid of lab PCs with their status, and details of the selected PC](docs/images/console.png)
 
 *Setu* is Sanskrit for "bridge". One console connects every PC in the room: see who is online,
 send a notification, chat, and edit the same file together in VS Code. It needs no internet
 connection and no account.
 
-## The console
+**New in 1.8.0:** one download works for every lab. You no longer have to build your own installer:
+the console makes the one for your lab PCs.
 
-A live map of the room. Notify everyone or one PC, run a class chat, and send new versions of
-Setu to the lab PCs.
+## What it does
 
-![The Setu console: a grid of lab PCs with their status, and details of the selected PC](docs/images/console.png)
+| Feature | What it gives you |
+|---|---|
+| **Lab map** | Every PC with its status, CPU and RAM. Arrange the tiles like the room |
+| **Notifications** | Send one to a single PC or to all of them |
+| **Chat** | A class chat, private chats, and student chats that start only after **both agree**. Chats are **never saved** |
+| **Busy mode** | Silences chat notifications. Notifications from the console still arrive |
+| **Report and Block** | A student can block another one, or report a chat |
+| **Live code sharing** | Several people edit one file in VS Code and see each other's cursors |
+| **Updates** | Send a new version of Setu to one PC or to all, without visiting them |
+
+## Get started
+
+1. Download **Setu-Console.msi** from the [latest release](https://github.com/Suryatejaeasari/setu-lan/releases/latest) and install it on the PC that will
+   run the console. It is the only file you need.
+2. Open **Setu Console** and click **Set up lab PCs**. Save the installer that it makes for you.
+3. Run that file on a lab PC. Try one PC first.
+4. In the console, click **New PCs waiting**, compare the ID with the one on that PC, and approve it.
+
+<div align="center">
+<img src="docs/images/set-up-lab-pcs.png" width="480" alt="The window Set up lab PCs, with the address of the console and the button Save the installer">
+</div>
+
+For another PC later, click **Add PC**, then **Set up a new PC**.
+
+Setu runs on 64-bit Windows 10 and 11 and needs nothing else. The installers are not code-signed, so
+Windows warns about an unknown publisher. To check your download, compare the SHA-256 on the release
+page with the result of `certutil -hashfile Setu-Console.msi SHA256`.
+
+Only install Setu on PCs you are allowed to manage, and tell the people who use them.
 
 ## On every lab PC
 
-A small app that starts with Windows. Two students can chat only after **both agree**, chats are
-**never saved**, and **Busy** silences chat notifications.
+A small app that starts with Windows. It shows the chats, who is online and the map of the lab.
 
 ![The Setu window on a lab PC, showing the class chat](docs/images/student-window.png)
 
 ## In VS Code
 
-Share the file you have open and choose who may edit or only view. Everyone types at the same
-time and sees the others' cursors. This is the same file as above, on the second PC:
+Setu brings its own extension. On a lab PC, right-click the Setu icon near the clock and choose
+**Add Setu to VS Code**. Then share the file you have open and choose who may edit or only view.
+
+![VS Code with the Setu panel: a private chat on the left, and a shared Python file with the cursors of two other people](docs/images/vscode-live-sharing.png)
+
+The same file on the second PC:
 
 ![The same Python file on the second PC](docs/images/vscode-second-pc.png)
 
-<sub>The VS Code pictures are screenshots of the extension. The two Setu windows are drawn from the app's design. All names and data are examples.</sub>
-
-## Get started
-
-1. Download **Setu-Console.msi** from the [latest release](https://github.com/Suryatejaeasari/setu-lan/releases/latest)
-   and install it on the PC that will run the console. It is the only file you need.
-2. Open **Setu Console** and click **Set up lab PCs**. It saves `Setu-Agent.msi`, an installer
-   made for your console.
-3. Run that file on a lab PC. Try one PC first.
-4. In the console, click **New PCs waiting**, compare the ID with the one on that PC, and approve it.
-
-Setu runs on 64-bit Windows 10 and 11 and needs nothing else. The installers are not code-signed, so
-Windows warns about an unknown publisher. Compare the SHA-256 on the release page with
-`certutil -hashfile Setu-Console.msi SHA256`, or [build it yourself](docs/BUILD.md).
-
-The download is the same for everybody. Each console creates its own identity, and the installer
-it saves makes the lab PCs trust that console and no other. Newer versions are sent to the lab PCs
-from the console. To set up another PC later, click **Add PC**, then **Set up a new PC**.
-
-Only install Setu on PCs you are allowed to manage, and tell the people who use them.
+<sub>The VS Code pictures are screenshots of the extension. The Setu windows are drawn from the app's design. All names and data are examples.</sub>
 
 ## How it works
 
@@ -78,6 +92,10 @@ flowchart LR
 Each lab PC opens the connection to the console and keeps it open, so messages arrive at once
 and nothing listens on the lab PCs. When several people edit a file, the PC that shares it puts
 all edits in order (operational transformation), so everyone ends up with the same text.
+
+`Setu-Console.msi` is the same for everybody. Each console creates its own key the first time it
+starts, and writes its public fingerprint into the installer it makes for the lab PCs. That is how
+they recognise their console and refuse every other one.
 
 ## Security
 
