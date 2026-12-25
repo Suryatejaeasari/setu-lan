@@ -4,7 +4,7 @@
 
 # Setu
 
-**Messaging, live code sharing and updates for a computer lab, over the local network only.**
+**Messaging, live code sharing and updates for Windows PCs on the same local network.**
 
 ### [Download Setu 1.8.0 for Windows](https://github.com/Suryatejaeasari/setu-lan/releases/latest)
 
@@ -18,7 +18,10 @@
 send a notification, chat, and edit the same file together in VS Code. It needs no internet
 connection and no account.
 
-**New in 1.8.0:** one download works for every lab. You no longer have to build your own installer:
+It began as a solution for a computer lab, and works for any group of Windows PCs that share a
+network. The app and this guide still say "lab" for that group.
+
+**New in 1.8.0:** one download works for everyone. You no longer have to build your own installer:
 the console makes the one for your lab PCs.
 
 ## What it does
